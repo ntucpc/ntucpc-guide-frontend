@@ -1,15 +1,59 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+/** Match a sticky regex at the given index */
+function matchAt(
+    regex: RegExp,
+    content: string,
+    index: number
+): string | undefined {
+    regex.lastIndex = index
+    return regex.exec(content)?.[0]
+}
+
+/**
+ * Match a whole fenced code block whose opening line starts at the given index.
+ * Like in CommonMark, an unclosed block lasts until the end of the document.
+ */
+function matchFencedCode(content: string, index: number): string | undefined {
+    if (index > 0 && content[index - 1] !== "\n") return undefined
+    // The fence may be indented or inside block quotes and list items
+    const opening =
+        /(?:[ \t]|>|[-*+][ \t]|\d+[.)][ \t])*(`{3,}(?=[^`\n]*(?:\n|$))|~{3,})[^\n]*/y
+    opening.lastIndex = index
+    const match = opening.exec(content)
+    if (!match) return undefined
+
+    const fence = match[1]
+    const closing = new RegExp(
+        `^[ \\t>]*${fence[0]}{${fence.length},}[ \\t\\r]*$`,
+        "gm"
+    )
+    closing.lastIndex = opening.lastIndex
+    const end = closing.exec(content) ? closing.lastIndex : content.length
+    return content.substring(index, end)
+}
+
+/**
+ * Match an inline code span starting at the given index: it is closed by
+ * a backtick run of the same length in the same paragraph.
+ */
+function matchInlineCode(content: string, index: number): string | undefined {
+    if (content[index] !== "`") return undefined
+    const run = matchAt(/`+/y, content, index)!
+    const span = matchAt(
+        /(`+)(?!`)(?:(?!\n[ \t]*\r?\n)[\s\S])*?(?<!`)\1(?!`)/y,
+        content,
+        index
+    )
+    // Without a closing run, the backticks are plain text
+    return span ?? run
+}
+
 /**
  * Preprocess raw MDX source before handing it to the MDX parser:
  * strip HTML comments (MDX does not support them) and escape math mode.
+ * Fenced code blocks and inline code are kept as they are.
  */
 export function preprocessMdx(content: string) {
-    // https://github.com/stevemao/html-comment-regex
-    const HTMLCommentRegex = /<!--([\s\S]*?)-->/g
-    return escapeMathMode(content.replaceAll(HTMLCommentRegex, ""))
-}
-
-export function escapeMathMode(content: string) {
     enum math {
         none,
         inline,
@@ -32,6 +76,21 @@ export function escapeMathMode(content: string) {
     }
 
     for (let i = 0; i < content.length; ) {
+        // Inline code only counts outside math mode, as a backtick is a quote in LaTeX
+        const code =
+            matchFencedCode(content, i) ??
+            (mathMode == math.none ? matchInlineCode(content, i) : undefined)
+        if (code !== undefined) {
+            result += code
+            i += code.length
+            continue
+        }
+        const comment = matchAt(/<!--[\s\S]*?-->/y, content, i)
+        if (comment !== undefined) {
+            i += comment.length
+            continue
+        }
+
         switch (content[i]) {
             case "$":
                 if (content.substring(i, i + 2) == "$$") {
@@ -61,8 +120,7 @@ export function escapeMathMode(content: string) {
                         result += content.substring(i, i + 3)
                         i += 3
                     } else {
-                        result += content[i]
-                        result += content[i + 1]
+                        result += content.substring(i, i + 2)
                         i += 2
                     }
                 }
