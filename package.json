@@ -4,7 +4,8 @@
         "build": "next build",
         "build:icons": "svgr ./raw-icons --icon --typescript --out-dir ./icons",
         "format": "prettier --write .",
-        "format:check": "prettier --check ."
+        "format:check": "prettier --check .",
+        "test": "node --import jiti/register --test tests/*.test.ts"
     },
     "dependencies": {
         "@emotion/react": "^11.11.3",
