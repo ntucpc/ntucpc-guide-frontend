@@ -5,6 +5,7 @@
         "build:icons": "svgr ./raw-icons --icon --typescript --out-dir ./icons",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
+        "lint": "eslint .",
         "test": "node --import jiti/register --test tests/*.test.ts"
     },
     "dependencies": {

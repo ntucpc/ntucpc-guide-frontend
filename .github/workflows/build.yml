@@ -9,6 +9,27 @@ on:
                 default: main
                 type: string
 jobs:
+    # Independent of build, so a style issue never holds back publishing the guide.
+    # Skipped when the guide repo triggers the build, as the frontend is unchanged.
+    check:
+        if: github.event_name == 'push'
+        runs-on: ubuntu-latest
+        container: node:20
+        permissions:
+            contents: read
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+            - name: Install
+              run: npm ci
+            - name: Test
+              run: npm test
+            - name: Lint
+              if: ${{ !cancelled() }}
+              run: npm run lint
+            - name: Check format
+              if: ${{ !cancelled() }}
+              run: npm run format:check
     build:
         runs-on: ubuntu-latest
         container: node:20

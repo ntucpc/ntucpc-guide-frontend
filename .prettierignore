@@ -4,3 +4,4 @@ out
 guide
 package-lock.json
 README.md
+next-env.d.ts

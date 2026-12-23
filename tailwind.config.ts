@@ -1,5 +1,5 @@
 import type { Config } from "tailwindcss"
-const colors = require("tailwindcss/colors")
+import tailwindScrollbar from "tailwind-scrollbar"
 
 // Refer to a semantic color token defined in styles/global.css
 const token = (name: string) => `rgb(var(--color-${name}) / <alpha-value>)`
@@ -61,7 +61,7 @@ const config: Config = {
         },
     },
     plugins: [
-        require("tailwind-scrollbar")({
+        tailwindScrollbar({
             nocompatible: true,
             preferredStrategy: "pseudoelements",
         }),
