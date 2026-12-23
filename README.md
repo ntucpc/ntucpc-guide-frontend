@@ -26,6 +26,16 @@ $ ln -s your-guide-relative-path public/guide
 
 `npm run build` 會生出一個目錄 `out`，裡面是蓋好的靜態網頁，建議做任何事之後確定可以順利 build。
 
+## 檢查
+
+每次 push 時 CI 會跑以下檢查，push 前可以先在本地跑過：
+
+```bash
+$ npm test
+$ npm run lint
+$ npm run format:check # 用 npm run format 自動修正
+```
+
 ## Production build
 
 把 `PUBLIC_ROOT` 設成 `files/`（就像 `.env.example` 註解裡的那樣），然後

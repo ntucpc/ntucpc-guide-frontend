@@ -1,12 +1,7 @@
 import { getArticle, getArticles } from "./articles"
 import { getChapters } from "./chapters"
 import { getTopicGroups, getTopics } from "./topics"
-import {
-    ArticleGroup,
-    Chapter,
-    StructureData,
-    Topic,
-} from "./type"
+import { ArticleGroup, Chapter, StructureData, Topic } from "./type"
 
 export function getStructure(): StructureData {
     return {
